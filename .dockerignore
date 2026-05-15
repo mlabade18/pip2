@@ -1,0 +1,14 @@
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.git
+.gitignore
+.env
+.venv
+node_modules
+*.log
+.DS_Store
+.pytest_cache
+.coverage
+venv/

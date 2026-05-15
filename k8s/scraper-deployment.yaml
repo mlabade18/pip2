@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scraper-deployment
+  namespace: default
+  labels:
+    app: job-scraper
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: job-scraper
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: job-scraper
+    spec:
+      containers:
+      - name: scraper
+        image: job-scraper:latest
+        imagePullPolicy: Never
+        envFrom:
+        - configMapRef:
+            name: job-scraper-config
+        - secretRef:
+            name: job-scraper-secrets
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "200m"
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+      volumes:
+      - name: logs
+        emptyDir: {}
+      restartPolicy: Always
+      dnsPolicy: ClusterFirst
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - job-scraper
+              topologyKey: kubernetes.io/hostname

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: job-scraper-config
+  namespace: default
+data:
+  SCRAPE_INTERVAL: "3600"
+  RUN_MODE: "continuous"
+  MONGO_URL: "mongodb://mongo-service:27017"
+  SELENIUM_URL: "http://selenium-service:4444"
+  API_PORT: "8000"
+  LOG_LEVEL: "INFO"
+  # Target URLs
+  REMOTEOK_URL: "https://remoteok.com"
+  INDEED_URL: "https://www.indeed.com"
+  # Scraper settings
+  REQUEST_TIMEOUT: "10"
+  RETRY_ATTEMPTS: "3"
+  RATE_LIMIT_DELAY: "2"

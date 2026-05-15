@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: selenium-deployment
+  namespace: default
+  labels:
+    app: selenium-hub
+spec:
+  replicas: 1  # Only one Selenium hub
+  selector:
+    matchLabels:
+      app: selenium-hub
+  template:
+    metadata:
+      labels:
+        app: selenium-hub
+    spec:
+      containers:
+      - name: selenium-hub
+        image: seleniarm/standalone-chromium:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 4444
+          name: selenium
+        
+        # Resource limits
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "300m"
+        
+        # Environment variables for Chrome
+        env:
+        - name: SE_NODE_MAX_SESSIONS
+          value: "2"
+        - name: SE_START_XVFB
+          value: "true"
+        
+        # Liveness probe
+        livenessProbe:
+          httpGet:
+            path: /wd/hub/status
+            port: 4444
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        # Readiness probe
+        readinessProbe:
+          httpGet:
+            path: /wd/hub/status
+            port: 4444
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+      
+      restartPolicy: Always
+      dnsPolicy: ClusterFirst
